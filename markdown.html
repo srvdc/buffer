@@ -1,0 +1,709 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Калькулятор цены со скидкой (срок годности)</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: system-ui, 'Segoe UI', 'Roboto', 'Helvetica Neue', sans-serif;
+        }
+
+        body {
+            background: linear-gradient(145deg, #e9eef3 0%, #d4dfe9 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin: 0;
+            padding: 20px;
+        }
+
+        /* Карточка калькулятора */
+        .card {
+            max-width: 600px;
+            width: 100%;
+            background: rgba(255, 255, 255, 0.96);
+            backdrop-filter: blur(0px);
+            border-radius: 48px;
+            box-shadow: 0 25px 45px -12px rgba(0, 0, 0, 0.35), 0 2px 6px rgba(0, 0, 0, 0.05);
+            overflow: hidden;
+            transition: all 0.2s ease;
+        }
+
+        /* Шапка */
+        .header {
+            background: #1e2f3e;
+            padding: 24px 28px 20px 28px;
+            color: white;
+        }
+
+        .header h1 {
+            margin: 0;
+            font-size: 1.9rem;
+            font-weight: 600;
+            letter-spacing: -0.3px;
+        }
+
+        .header p {
+            margin: 8px 0 0;
+            opacity: 0.8;
+            font-size: 0.9rem;
+        }
+
+        /* Основное содержимое */
+        .content {
+            padding: 28px 28px 34px;
+        }
+
+        /* Группы полей */
+        .field-group {
+            margin-bottom: 24px;
+        }
+
+        .label-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #1e2f3e;
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .label-row span:first-child {
+            background: #f0f4f9;
+            padding: 2px 12px;
+            border-radius: 40px;
+        }
+
+        .input-wrapper {
+            display: flex;
+            align-items: center;
+            background: #f8fafd;
+            border-radius: 44px;
+            border: 1px solid #cfdfed;
+            transition: 0.2s;
+            padding: 4px 8px 4px 20px;
+        }
+
+        .input-wrapper:focus-within {
+            border-color: #2c7da0;
+            box-shadow: 0 0 0 3px rgba(44, 125, 160, 0.2);
+            background: white;
+        }
+
+        .input-wrapper input, .input-wrapper select {
+            width: 100%;
+            padding: 14px 10px 14px 0;
+            font-size: 1.1rem;
+            border: none;
+            background: transparent;
+            outline: none;
+            font-weight: 500;
+            color: #0b2b38;
+        }
+
+        .input-wrapper input::placeholder {
+            color: #a5bbce;
+            font-weight: normal;
+            font-size: 0.95rem;
+        }
+
+        .input-symbol {
+            font-weight: 600;
+            color: #2c7da0;
+            background: #e5f0f7;
+            padding: 6px 12px;
+            border-radius: 40px;
+            font-size: 0.9rem;
+            margin-left: 6px;
+            white-space: nowrap;
+        }
+
+        /* Радио-блоки (тип товара) */
+        .radio-group {
+            display: flex;
+            gap: 20px;
+            background: #f0f4fa;
+            padding: 10px 16px;
+            border-radius: 60px;
+            margin-bottom: 6px;
+        }
+
+        .radio-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: 500;
+            cursor: pointer;
+        }
+
+        .radio-item input {
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
+            accent-color: #2c7da0;
+        }
+
+        /* Доп. подсказка по весу */
+        .hint {
+            font-size: 0.75rem;
+            color: #5c6f87;
+            margin-top: 6px;
+            margin-left: 16px;
+        }
+
+        /* Кнопка */
+        .calc-btn {
+            width: 100%;
+            background: #2c7da0;
+            border: none;
+            padding: 16px 20px;
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: white;
+            border-radius: 60px;
+            margin: 16px 0 28px 0;
+            cursor: pointer;
+            transition: 0.2s;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.05);
+        }
+
+        .calc-btn:hover {
+            background: #1f5e7a;
+            transform: scale(0.98);
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        /* Блок результата */
+        .result-area {
+            background: #f1f6fb;
+            border-radius: 36px;
+            padding: 20px 24px;
+            border: 1px solid #d9e6f2;
+        }
+
+        .result-card {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 16px;
+            padding-bottom: 16px;
+            border-bottom: 2px dashed #cbdde9;
+        }
+
+        .result-label {
+            font-weight: 700;
+            color: #1e4660;
+            font-size: 1rem;
+        }
+
+        .result-value {
+            font-size: 1.8rem;
+            font-weight: 800;
+            color: #0e2a38;
+            letter-spacing: -0.5px;
+        }
+
+        .result-value small {
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+
+        .discount-badge {
+            background: #d44c2f20;
+            padding: 12px 18px;
+            border-radius: 40px;
+            text-align: center;
+            font-weight: 600;
+            color: #b13e24;
+            margin-top: 8px;
+            font-size: 1rem;
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .final-price {
+            background: #1e2f3e;
+            color: white;
+            border-radius: 60px;
+            padding: 12px 20px;
+            margin-top: 18px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-weight: 700;
+        }
+
+        .final-price span:first-child {
+            font-size: 1rem;
+            opacity: 0.9;
+        }
+
+        .final-price span:last-child {
+            font-size: 1.9rem;
+            font-weight: 800;
+        }
+
+        hr {
+            margin: 12px 0;
+            border: none;
+            border-top: 2px dotted #caddf0;
+        }
+
+        footer {
+            font-size: 0.7rem;
+            text-align: center;
+            color: #6f8eaa;
+            padding-top: 20px;
+        }
+        
+        .placeholder-muted {
+            color: #8ba0b5;
+        }
+        
+        .warning-message {
+            background: #fff3e0;
+            border-radius: 28px;
+            padding: 10px 16px;
+            margin-top: 16px;
+            font-size: 0.8rem;
+            text-align: center;
+            color: #b45f1b;
+        }
+    </style>
+</head>
+<body>
+<div class="card">
+    <div class="header">
+        <h1>🏷️ Скидка по сроку</h1>
+        <p>Калькулятор уценки товара (стикер %)</p>
+    </div>
+    <div class="content">
+        <!-- Тип товара: штучно / за 100г -->
+        <div class="field-group">
+            <div class="label-row">
+                <span>📦 Тип товара</span>
+            </div>
+            <div class="radio-group" id="typeRadioGroup">
+                <label class="radio-item">
+                    <input type="radio" name="productType" value="piece"> 🧾 Поштучно
+                </label>
+                <label class="radio-item">
+                    <input type="radio" name="productType" value="weight100" checked> ⚖️ За 100 грамм
+                </label>
+            </div>
+        </div>
+
+        <!-- Цена за единицу (за штуку ИЛИ за 100г) -->
+        <div class="field-group">
+            <div class="label-row">
+                <span>💰 Цена за единицу</span>
+            </div>
+            <div class="input-wrapper">
+                <input type="number" id="unitPrice" value="" step="any" placeholder="Введите данные">
+                <div class="input-symbol" id="priceUnitSymbol">₽ / 100г</div>
+            </div>
+            <div class="hint" id="priceHint">Цена за 100 грамм (например, 49.90)</div>
+        </div>
+
+        <!-- Вес / количество (актуально для весового формата) -->
+        <div class="field-group" id="quantityGroup">
+            <div class="label-row">
+                <span>⚖️ Вес товара (граммы)</span>
+            </div>
+            <div class="input-wrapper">
+                <input type="number" id="weightGrams" value="" step="any" placeholder="Введите данные">
+                <div class="input-symbol">г</div>
+            </div>
+            <div class="hint">Введите фактический вес товара (например, 324)</div>
+        </div>
+
+        <!-- Процент скидки -->
+        <div class="field-group">
+            <div class="label-row">
+                <span>🏷️ Скидка (стикер %)</span>
+            </div>
+            <div class="input-wrapper">
+                <input type="number" id="discountPercent" value="" step="any" placeholder="Введите данные">
+                <div class="input-symbol">%</div>
+            </div>
+            <div class="hint">Размер скидки от начальной цены (например, 30)</div>
+        </div>
+
+        <button class="calc-btn" id="calcButton">🧮 Рассчитать цену со скидкой</button>
+
+        <div class="result-area" id="resultArea">
+            <div class="result-card">
+                <span class="result-label">💵 Начальная цена:</span>
+                <span class="result-value" id="initialPriceDisplay">— ₽</span>
+            </div>
+            <div class="discount-badge" id="discountInfo">
+                <span>Скидка:</span>
+                <span id="discountPercentDisplay">0%</span>
+                <span id="discountAmountDisplay">— ₽</span>
+            </div>
+            <div class="final-price" id="finalPriceBlock">
+                <span>✨ Цена со скидкой:</span>
+                <span id="finalPriceDisplay">— ₽</span>
+            </div>
+            <hr>
+            <div id="extraNote" style="font-size: 0.8rem; text-align: center; color: #2c7da0;"></div>
+        </div>
+        <footer>Заполните поля выше — калькулятор автоматически покажет результат</footer>
+    </div>
+</div>
+
+<script>
+    // DOM элементы
+    const radioPiece = document.querySelector('input[value="piece"]');
+    const radioWeight = document.querySelector('input[value="weight100"]');
+    const unitPriceInput = document.getElementById('unitPrice');
+    const weightGramsInput = document.getElementById('weightGrams');
+    const discountPercentInput = document.getElementById('discountPercent');
+    const calcBtn = document.getElementById('calcButton');
+    
+    const priceUnitSymbolSpan = document.getElementById('priceUnitSymbol');
+    const priceHintSpan = document.getElementById('priceHint');
+    const quantityGroup = document.getElementById('quantityGroup');
+    
+    const initialPriceDisplay = document.getElementById('initialPriceDisplay');
+    const discountPercentDisplaySpan = document.getElementById('discountPercentDisplay');
+    const discountAmountDisplaySpan = document.getElementById('discountAmountDisplay');
+    const finalPriceDisplaySpan = document.getElementById('finalPriceDisplay');
+    const extraNoteSpan = document.getElementById('extraNote');
+    
+    // Вспомогательная функция форматирования рублей
+    function formatRub(value) {
+        if (isNaN(value) || value === null || value === undefined) return '— ₽';
+        let rounded = Math.round(value * 100) / 100;
+        return rounded.toLocaleString('ru-RU', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' ₽';
+    }
+    
+    // Проверка, что поле заполнено валидным числом (не пусто, не NaN)
+    function getValidNumber(inputElement, allowZero = true) {
+        let rawValue = inputElement.value.trim();
+        if (rawValue === "") return null; // пользователь не ввел данные
+        
+        let num = parseFloat(rawValue);
+        if (isNaN(num)) return null;
+        if (!allowZero && num === 0) return null;
+        // Отрицательные числа не допускаем
+        if (num < 0) return 0;
+        return num;
+    }
+    
+    // Обновить динамические подписи в зависимости от выбранного типа
+    function updateUIType() {
+        const isPiece = radioPiece.checked;
+        if (isPiece) {
+            priceUnitSymbolSpan.innerText = '₽ / шт';
+            priceHintSpan.innerText = 'Цена за 1 штуку (например, 374.99)';
+            weightGramsInput.disabled = true;
+            quantityGroup.style.opacity = '0.6';
+            // Меняем placeholder для веса, чтобы было понятно
+            weightGramsInput.placeholder = "Не используется";
+            extraNoteSpan.innerHTML = '🧾 Для поштучного товара вес не учитывается.';
+        } else {
+            priceUnitSymbolSpan.innerText = '₽ / 100г';
+            priceHintSpan.innerText = 'Цена за 100 грамм (например, 49.00)';
+            weightGramsInput.disabled = false;
+            quantityGroup.style.opacity = '1';
+            weightGramsInput.placeholder = "Введите данные";
+            extraNoteSpan.innerHTML = '⚖️ Укажите фактический вес товара в граммах.';
+        }
+    }
+    
+    // Основная логика расчета с обработкой пустых полей
+    function calculate() {
+        // Получаем тип товара
+        const isPieceMode = radioPiece.checked;
+        
+        // 1. Получаем цену за единицу (не может быть пустой)
+        let unitPrice = getValidNumber(unitPriceInput, true);
+        let discountPercent = getValidNumber(discountPercentInput, true);
+        
+        // Проверка на пустые поля: если цена или скидка не заполнены — показываем информативное сообщение
+        if (unitPrice === null) {
+            initialPriceDisplay.innerText = formatRub(null);
+            discountAmountDisplaySpan.innerText = formatRub(null);
+            finalPriceDisplaySpan.innerText = formatRub(null);
+            discountPercentDisplaySpan.innerText = '0%';
+            if (isPieceMode) {
+                extraNoteSpan.innerHTML = '⚠️ Укажите цену за штуку, чтобы рассчитать стоимость.';
+            } else {
+                extraNoteSpan.innerHTML = '⚠️ Укажите цену за 100 грамм, чтобы рассчитать стоимость.';
+            }
+            discountPercentDisplaySpan.innerText = discountPercent === null ? '0%' : `${discountPercent}%`;
+            return;
+        }
+        
+        if (discountPercent === null) {
+            // Если скидка не заполнена, считаем как 0%, но предупреждаем
+            discountPercent = 0;
+            discountPercentInput.value = '';
+            // Отображаем в UI 0%, но без записи в поле, чтобы placeholder был виден
+        }
+        
+        // Ограничиваем скидку до 100%
+        if (discountPercent > 100) discountPercent = 100;
+        if (discountPercent < 0) discountPercent = 0;
+        
+        let calculatedInitial = 0;
+        let calculatedFinal = 0;
+        let discountAmount = 0;
+        let priceDescription = '';
+        let missingData = false;
+        
+        if (isPieceMode) {
+            // Поштучно: начальная цена = цена за штуку
+            calculatedInitial = unitPrice;
+            discountAmount = calculatedInitial * (discountPercent / 100);
+            calculatedFinal = calculatedInitial - discountAmount;
+            priceDescription = `Цена за 1 шт.`;
+        } 
+        else {
+            // Режим "за 100 грамм": нужен вес
+            let weightGrams = getValidNumber(weightGramsInput, false); // вес может быть 0? недопустимо, пусть будет null если пусто
+            
+            if (weightGrams === null || weightGrams <= 0) {
+                // Вес не указан или равен нулю — не можем рассчитать
+                missingData = true;
+                extraNoteSpan.innerHTML = '❌ Для весового товара укажите вес в граммах. Например, 324 г.';
+                initialPriceDisplay.innerText = formatRub(null);
+                discountAmountDisplaySpan.innerText = formatRub(null);
+                finalPriceDisplaySpan.innerText = formatRub(null);
+                discountPercentDisplaySpan.innerText = `${discountPercent}%`;
+                return;
+            }
+            
+            const pricePer100g = unitPrice;
+            const weightInHundreds = weightGrams / 100;
+            calculatedInitial = pricePer100g * weightInHundreds;
+            discountAmount = calculatedInitial * (discountPercent / 100);
+            calculatedFinal = calculatedInitial - discountAmount;
+            priceDescription = `${weightGrams} г × (${pricePer100g.toFixed(2)}₽ / 100г)`;
+        }
+        
+        // Если не было пропущенных данных, то обновляем все значения
+        if (!missingData) {
+            if (calculatedFinal < 0) calculatedFinal = 0;
+            if (discountAmount < 0) discountAmount = 0;
+            
+            // Обновляем отображение
+            initialPriceDisplay.innerText = formatRub(calculatedInitial);
+            discountPercentDisplaySpan.innerText = `${discountPercent}%`;
+            discountAmountDisplaySpan.innerText = formatRub(discountAmount);
+            finalPriceDisplaySpan.innerText = formatRub(calculatedFinal);
+            
+            // Стилизация блока скидки
+            const discountInfoDiv = document.getElementById('discountInfo');
+            if (discountPercent > 0) {
+                discountInfoDiv.style.background = "#fbe9e4";
+            } else {
+                discountInfoDiv.style.background = "#eef3fc";
+            }
+            
+            // Формируем детальное пояснение
+            if (isPieceMode) {
+                extraNoteSpan.innerHTML = `🧾 Товар поштучно: ${formatRub(unitPrice)} × (100% - ${discountPercent}%) = ${formatRub(calculatedFinal)}<br>💰 Сэкономлено: ${formatRub(discountAmount)}`;
+            } else {
+                let weightGrams = getValidNumber(weightGramsInput, false);
+                if (weightGrams !== null && weightGrams > 0) {
+                    let pricePer100 = unitPrice;
+                    extraNoteSpan.innerHTML = `⚖️ Расчёт: ${weightGrams} г = ${(weightGrams/100).toFixed(3)} × 100г (${pricePer100.toFixed(2)}₽) = ${formatRub(calculatedInitial)}<br>🏷️ Скидка ${discountPercent}% = ${formatRub(discountAmount)} → Итого: ${formatRub(calculatedFinal)}`;
+                } else {
+                    extraNoteSpan.innerHTML = `⚠️ Введите корректный вес товара.`;
+                }
+            }
+        }
+    }
+    
+    // Функция для сброса визуального состояния при пустых полях с валидацией на лету
+    function handleInputAndCalculate() {
+        // Синхронизируем ограничения для скидки
+        let discountRaw = discountPercentInput.value.trim();
+        if (discountRaw !== "") {
+            let d = parseFloat(discountRaw);
+            if (!isNaN(d)) {
+                if (d > 100) discountPercentInput.value = 100;
+                if (d < 0) discountPercentInput.value = 0;
+            }
+        }
+        
+        // Обработка цены: если отрицательная -> обнуляем, но не затираем placeholder
+        let priceRaw = unitPriceInput.value.trim();
+        if (priceRaw !== "") {
+            let p = parseFloat(priceRaw);
+            if (!isNaN(p) && p < 0) unitPriceInput.value = 0;
+        }
+        
+        let weightRaw = weightGramsInput.value.trim();
+        if (weightRaw !== "" && !radioPiece.checked) {
+            let w = parseFloat(weightRaw);
+            if (!isNaN(w) && w < 0) weightGramsInput.value = 0;
+        }
+        
+        calculate();
+    }
+    
+    // Сброс значений на "пустые" при загрузке (вместо примеров)
+    function resetToEmptyState() {
+        // Устанавливаем радио: по умолчанию выбран "За 100 грамм" (как удобно, но поля пустые)
+        radioWeight.checked = true;
+        radioPiece.checked = false;
+        
+        // Очищаем все поля
+        unitPriceInput.value = '';
+        weightGramsInput.value = '';
+        discountPercentInput.value = '';
+        
+        // Сброс отображения
+        updateUIType();
+        
+        // Приводим результат к нейтральному состоянию
+        initialPriceDisplay.innerText = formatRub(null);
+        discountPercentDisplaySpan.innerText = '0%';
+        discountAmountDisplaySpan.innerText = formatRub(null);
+        finalPriceDisplaySpan.innerText = formatRub(null);
+        extraNoteSpan.innerHTML = '📝 Введите цену, вес (для весовых) и скидку, чтобы увидеть результат.';
+        
+        const discountInfoDiv = document.getElementById('discountInfo');
+        discountInfoDiv.style.background = "#eef3fc";
+    }
+    
+    // Обработчики событий с авто-расчетом при любом изменении (как и требовалось)
+    function attachEvents() {
+        // Кнопка пересчета (на случай, если пользователь хочет явно нажать, но авто-расчет тоже есть)
+        calcBtn.addEventListener('click', () => {
+            handleInputAndCalculate();
+        });
+        
+        // Изменение типа товара
+        radioPiece.addEventListener('change', () => {
+            updateUIType();
+            // При смене типа очищаем вес, если стал неактивным, чтобы не было путаницы
+            if (radioPiece.checked) {
+                // Если переключились на поштучный, вес не участвует, но можно очистить его для аккуратности
+                // Чтобы не сбивало с толку, не очищаем value, но делаем disabled, а расчет проигнорирует вес.
+                // Однако предыдущий вес мог влиять на сообщение, но calculate() сам разрулит.
+            } else {
+                // При переходе в весовой режим — вес становится активным, напоминаем пользователю
+                if (weightGramsInput.value.trim() === "") {
+                    extraNoteSpan.innerHTML = '⚖️ Укажите вес товара в граммах для расчёта.';
+                }
+            }
+            handleInputAndCalculate();
+        });
+        
+        radioWeight.addEventListener('change', () => {
+            updateUIType();
+            handleInputAndCalculate();
+        });
+        
+        // Реальное время: при вводе данных обновляем результат
+        unitPriceInput.addEventListener('input', () => {
+            handleInputAndCalculate();
+        });
+        
+        weightGramsInput.addEventListener('input', () => {
+            // если режим поштучный, вес игнорируется, но пересчёт не повредит
+            if (radioWeight.checked) {
+                handleInputAndCalculate();
+            } else {
+                // все равно пересчитаем, но вес не повлияет (но лучше показать подсказку)
+                handleInputAndCalculate();
+            }
+        });
+        
+        discountPercentInput.addEventListener('input', () => {
+            let val = parseFloat(discountPercentInput.value);
+            if (discountPercentInput.value.trim() !== "") {
+                if (!isNaN(val)) {
+                    if (val > 100) discountPercentInput.value = 100;
+                    if (val < 0) discountPercentInput.value = 0;
+                }
+            }
+            handleInputAndCalculate();
+        });
+        
+        // Дополнительная валидация при потере фокуса, чтобы числа были корректными
+        unitPriceInput.addEventListener('blur', () => {
+            let raw = unitPriceInput.value.trim();
+            if (raw === "") {
+                // Оставляем пустым, но вызовем пересчет, чтобы отобразилось предупреждение
+                handleInputAndCalculate();
+                return;
+            }
+            let v = parseFloat(raw);
+            if (isNaN(v)) unitPriceInput.value = '';
+            else if (v < 0) unitPriceInput.value = 0;
+            handleInputAndCalculate();
+        });
+        
+        weightGramsInput.addEventListener('blur', () => {
+            if (radioPiece.checked) return;
+            let raw = weightGramsInput.value.trim();
+            if (raw === "") {
+                handleInputAndCalculate();
+                return;
+            }
+            let w = parseFloat(raw);
+            if (isNaN(w)) weightGramsInput.value = '';
+            else if (w < 0) weightGramsInput.value = 0;
+            handleInputAndCalculate();
+        });
+        
+        discountPercentInput.addEventListener('blur', () => {
+            let raw = discountPercentInput.value.trim();
+            if (raw === "") {
+                handleInputAndCalculate();
+                return;
+            }
+            let d = parseFloat(raw);
+            if (isNaN(d)) discountPercentInput.value = '';
+            else {
+                if (d > 100) discountPercentInput.value = 100;
+                if (d < 0) discountPercentInput.value = 0;
+            }
+            handleInputAndCalculate();
+        });
+    }
+    
+    // Инициализация — все поля пустые, никаких предустановленных чисел
+    function init() {
+        resetToEmptyState();
+        attachEvents();
+        // Дополнительно следим за состоянием disabled веса
+        const observer = new MutationObserver(() => {
+            if (radioPiece.checked) {
+                weightGramsInput.disabled = true;
+                quantityGroup.style.opacity = '0.6';
+                weightGramsInput.placeholder = "Не используется";
+            } else {
+                weightGramsInput.disabled = false;
+                quantityGroup.style.opacity = '1';
+                if (weightGramsInput.value.trim() === "") {
+                    weightGramsInput.placeholder = "Введите данные";
+                }
+            }
+        });
+        observer.observe(document.getElementById('typeRadioGroup'), { attributes: true, subtree: true, childList: true });
+        
+        // Первый расчет (покажет подсказки, что нужно ввести данные)
+        calculate();
+    }
+    
+    // Запуск
+    init();
+</script>
+</body>
+</html>

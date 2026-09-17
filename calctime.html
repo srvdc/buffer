@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Калькулятор интервалов</title>
+    <!-- Favicon -->
+    <link rel="icon" type="image/x-icon" href="1.ico">
+    <link rel="shortcut icon" type="image/x-icon" href="1.ico">
+    <!-- Fallback emoji if needed -->
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E⏱️%3C/text%3E%3C/svg%3E">
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        }
+        body {
+            background: #eef2f5;
+            margin: 0;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 15px;
+        }
+        .calculator {
+            width: 100%;
+            max-width: 380px;
+            background: white;
+            border-radius: 28px;
+            padding: 24px;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.08);
+            border: 1px solid #dde3e9;
+        }
+        h2 {
+            font-size: 1.8rem;
+            font-weight: 400;
+            color: #111;
+            margin: 0 0 28px 0;
+            padding-bottom: 8px;
+            border-bottom: 2px solid #f0f0f0;
+        }
+        .input-group {
+            margin-bottom: 24px;
+        }
+        .label {
+            font-size: 0.9rem;
+            font-weight: 500;
+            color: #444;
+            margin-bottom: 6px;
+        }
+        .time-block {
+            background: #f8fafc;
+            border: 1px solid #dde2e8;
+            border-radius: 12px;
+            padding: 4px 14px;
+        }
+        .time-block input[type="time"] {
+            width: 100%;
+            border: none;
+            background: transparent;
+            font-size: 1.4rem;
+            padding: 12px 0;
+            outline: none;
+            color: #1a2632;
+            font-weight: 500;
+        }
+        .duration-row {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+        }
+        .duration-field {
+            flex: 1;
+            background: #f8fafc;
+            border: 1px solid #dde2e8;
+            border-radius: 12px;
+            padding: 8px 12px;
+            display: flex;
+            align-items: center;
+        }
+        .duration-field input {
+            width: 100%;
+            border: none;
+            background: transparent;
+            font-size: 1.2rem;
+            padding: 8px 0;
+            text-align: center;
+            outline: none;
+            color: #1a2632;
+        }
+        .duration-field span {
+            color: #6b7a8a;
+            font-size: 0.9rem;
+            margin-left: 4px;
+            min-width: 30px;
+        }
+        .button {
+            width: 100%;
+            background: #1e2b39;
+            color: white;
+            border: none;
+            border-radius: 14px;
+            padding: 16px;
+            font-size: 1.1rem;
+            font-weight: 500;
+            margin: 20px 0 16px 0;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .button:hover {
+            background: #2a3b4d;
+        }
+        .result-box {
+            background: #f1f5f9;
+            border-radius: 16px;
+            padding: 18px;
+            border: 1px solid #d0dbe8;
+        }
+        .result-label {
+            font-size: 0.8rem;
+            color: #4a5e72;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+            margin-bottom: 4px;
+        }
+        .result-value {
+            font-size: 2.2rem;
+            font-weight: 500;
+            color: #0b1a26;
+        }
+        .reset-btn {
+            background: none;
+            border: none;
+            color: #5f7387;
+            font-size: 0.9rem;
+            margin-top: 12px;
+            padding: 6px 12px;
+            cursor: pointer;
+            text-decoration: underline dotted;
+        }
+        .note {
+            font-size: 0.8rem;
+            color: #8a9aa8;
+            margin-top: 8px;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+    <div class="calculator">
+        <h2>Калькулятор интервалов</h2>
+
+        <!-- Время отправления (по умолчанию 00:00) -->
+        <div class="input-group">
+            <div class="label">Текущее время</div>
+            <div class="time-block">
+                <input type="time" id="startTime" value="00:00">
+            </div>
+        </div>
+
+        <!-- Интервал (только минуты, как в примере) -->
+        <div class="input-group">
+            <div class="label">Интервал</div>
+            <div class="duration-field" style="max-width: 120px;">
+                <input type="number" id="interval" value="0" min="0" step="1" placeholder="0">
+                <span>мин</span>
+            </div>
+            <div style="font-size: 0.85rem; color: #6f7e8e; margin-top: 6px;">
+            </div>
+        </div>
+
+        <!-- Кнопка рассчета -->
+        <button class="button" id="calcBtn">Рассчитать</button>
+
+        <!-- Результат -->
+        <div class="result-box">
+            <div class="result-label">Результат</div>
+            <div class="result-value" id="resultTime">00:00</div>
+        </div>
+
+        <!-- Сброс -->
+        <div style="text-align: center;">
+            <button class="reset-btn" id="resetBtn">сбросить</button>
+        </div>
+    </div>
+
+    <script>
+        const startTime = document.getElementById('startTime');
+        const interval = document.getElementById('interval');
+        const calcBtn = document.getElementById('calcBtn');
+        const resultTime = document.getElementById('resultTime');
+        const resetBtn = document.getElementById('resetBtn');
+
+        // Функция расчета
+        function calculate() {
+            // Получаем время отправления
+            const timeValue = startTime.value;
+            if (!timeValue) {
+                resultTime.textContent = '--:--';
+                return;
+            }
+
+            const [hours, minutes] = timeValue.split(':').map(Number);
+            
+            // Получаем интервал в минутах
+            let minsToAdd = parseInt(interval.value, 10);
+            if (isNaN(minsToAdd) || minsToAdd < 0) minsToAdd = 0;
+
+            // Создаем объект даты для сегодняшнего дня с указанным временем
+            const now = new Date();
+            const departure = new Date(
+                now.getFullYear(),
+                now.getMonth(),
+                now.getDate(),
+                hours,
+                minutes,
+                0
+            );
+
+            // Добавляем интервал
+            const returnTime = new Date(departure.getTime() + minsToAdd * 60000);
+
+            // Форматируем результат (часы:минуты)
+            const resultHours = String(returnTime.getHours()).padStart(2, '0');
+            const resultMinutes = String(returnTime.getMinutes()).padStart(2, '0');
+            
+            resultTime.textContent = `${resultHours}:${resultMinutes}`;
+        }
+
+        // Сброс к нулям
+        resetBtn.addEventListener('click', () => {
+            startTime.value = '00:00';
+            interval.value = 0;
+            calculate(); // сразу показываем результат 00:00
+        });
+
+        // Расчет по кнопке
+        calcBtn.addEventListener('click', calculate);
+
+        // Расчет при загрузке (покажет 00:00)
+        window.addEventListener('load', calculate);
+
+        // Разрешаем только цифры в поле интервала
+        interval.addEventListener('input', function() {
+            this.value = this.value.replace(/[^0-9]/g, '');
+        });
+
+        // Защита от отрицательных
+        interval.addEventListener('blur', function() {
+            if (this.value === '' || parseInt(this.value) < 0) {
+                this.value = 0;
+            }
+        });
+
+        // Дополнительно: можно нажать Enter для расчета
+        startTime.addEventListener('change', calculate);
+        interval.addEventListener('keyup', function(e) {
+            if (e.key === 'Enter') calculate();
+        });
+    </script>
+</body>
+</html>

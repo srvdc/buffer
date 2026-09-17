@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Срок годности товара</title>
+    <!-- Favicon -->
+    <link rel="icon" type="image/x-icon" href="2.ico">
+    <link rel="shortcut icon" type="image/x-icon" href="2.ico">
+    <!-- Fallback emoji if needed -->
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E📅%3C/text%3E%3C/svg%3E">
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: Arial, sans-serif;
+        }
+        
+        body {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background-color: #f0f8f0;
+            padding: 20px;
+        }
+        
+        .container {
+            width: 100%;
+            max-width: 500px;
+            background-color: white;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            padding: 30px;
+            border-top: 5px solid #4CAF50;
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            border-bottom: 1px solid #e8f5e9;
+            padding-bottom: 15px;
+        }
+        
+        .header h1 {
+            color: #2E7D32;
+            font-size: 24px;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+            color: #388E3C;
+            font-size: 16px;
+        }
+        
+        .form-control {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #C8E6C9;
+            border-radius: 4px;
+            font-size: 16px;
+            color: #2E7D32;
+            transition: border-color 0.3s;
+        }
+        
+        .form-control:focus {
+            outline: none;
+            border-color: #4CAF50;
+            box-shadow: 0 0 0 2px rgba(76, 175, 80, 0.2);
+        }
+        
+        .form-control::placeholder {
+            color: #A5D6A7;
+        }
+        
+        .form-row {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        
+        .form-col {
+            flex: 1;
+        }
+        
+        .unit-selector {
+            display: flex;
+            margin-bottom: 20px;
+            border: 1px solid #C8E6C9;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+        
+        .unit-option {
+            flex: 1;
+            text-align: center;
+            padding: 12px;
+            background-color: #f1f8e9;
+            cursor: pointer;
+            border-right: 1px solid #C8E6C9;
+            transition: all 0.3s;
+            color: #2E7D32;
+        }
+        
+        .unit-option:last-child {
+            border-right: none;
+        }
+        
+        .unit-option:hover {
+            background-color: #E8F5E9;
+        }
+        
+        .unit-option.active {
+            background-color: #4CAF50;
+            color: white;
+            font-weight: bold;
+        }
+        
+        .result {
+            margin-top: 25px;
+            padding: 20px;
+            background-color: #E8F5E9;
+            border-radius: 4px;
+            border-left: 4px solid #4CAF50;
+        }
+        
+        .expired {
+            background-color: #FFEBEE;
+            border-left: 4px solid #F44336;
+        }
+        
+        .result h3 {
+            margin-bottom: 10px;
+            color: #2E7D32;
+        }
+        
+        .expired h3 {
+            color: #D32F2F;
+        }
+        
+        .result-date {
+            font-size: 20px;
+            font-weight: bold;
+            color: #1B5E20;
+            min-height: 28px;
+        }
+        
+        .expired .result-date {
+            color: #D32F2F;
+        }
+        
+        .expired-info {
+            margin-top: 15px;
+            padding: 12px;
+            background-color: #FFEBEE;
+            border-radius: 4px;
+            border-left: 4px solid #F44336;
+            color: #D32F2F;
+            font-weight: bold;
+        }
+        
+        .note {
+            margin-top: 15px;
+            font-style: italic;
+            color: #558B2F;
+            font-size: 14px;
+        }
+        
+        .expired .note {
+            color: #E57373;
+        }
+        
+        .btn {
+            display: block;
+            width: 100%;
+            padding: 14px;
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+            margin-top: 20px;
+            font-weight: bold;
+        }
+        
+        .btn:hover {
+            background-color: #388E3C;
+        }
+        
+        @media (max-width: 600px) {
+            .form-row {
+                flex-direction: column;
+                gap: 15px;
+            }
+            
+            .unit-selector {
+                flex-wrap: wrap;
+            }
+            
+            .unit-option {
+                min-width: 50%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Срок годности товара</h1>
+        </div>
+        
+        <div class="form-group">
+            <label for="productionDate">Дата производства</label>
+            <input type="date" id="productionDate" class="form-control" placeholder="Выберите дату">
+        </div>
+        
+        <div class="form-group">
+            <label>Укажите срок годности товара</label>
+            <div class="form-row">
+                <div class="form-col">
+                    <input type="number" id="shelfLifeValue" class="form-control" placeholder="Введите число" min="1" max="999">
+                </div>
+                <div class="form-col">
+                    <div class="unit-selector">
+                        <div class="unit-option active" data-unit="days">Сутки</div>
+                        <div class="unit-option" data-unit="weeks">Неделя</div>
+                        <div class="unit-option" data-unit="months">Месяц</div>
+                        <div class="unit-option" data-unit="years">Год</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="result" id="resultContainer">
+            <h3>Годен до</h3>
+            <div id="expiryDate" class="result-date">--.--.----</div>
+            <div id="expiredInfo" class="expired-info" style="display: none;"></div>
+            <div class="note">Примечание: Дата рассчитывается на основе выбранных значений</div>
+        </div>
+        
+        <button id="calculateBtn" class="btn">Рассчитать срок годности</button>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const productionDateInput = document.getElementById('productionDate');
+            const shelfLifeValueInput = document.getElementById('shelfLifeValue');
+            const unitOptions = document.querySelectorAll('.unit-option');
+            const expiryDateElement = document.getElementById('expiryDate');
+            const resultContainer = document.getElementById('resultContainer');
+            const expiredInfoElement = document.getElementById('expiredInfo');
+            const calculateBtn = document.getElementById('calculateBtn');
+            
+            let selectedUnit = 'days';
+            
+            // Установка обработчиков событий для единиц измерения
+            unitOptions.forEach(option => {
+                option.addEventListener('click', function() {
+                    unitOptions.forEach(opt => opt.classList.remove('active'));
+                    this.classList.add('active');
+                    selectedUnit = this.getAttribute('data-unit');
+                    calculateExpiryDate();
+                });
+            });
+            
+            // Функция расчета даты истечения срока годности
+            function calculateExpiryDate() {
+                const productionDate = new Date(productionDateInput.value);
+                const shelfLifeValue = parseInt(shelfLifeValueInput.value);
+                const today = new Date();
+                
+                // Скрываем информацию о просрочке
+                expiredInfoElement.style.display = 'none';
+                resultContainer.classList.remove('expired');
+                
+                // Проверка на пустую дату производства
+                if (!productionDateInput.value) {
+                    expiryDateElement.textContent = '--.--.----';
+                    expiryDateElement.style.color = '#B71C1C';
+                    expiryDateElement.innerHTML = '<span style="color: #B71C1C;">Введите дату производства</span>';
+                    return;
+                }
+                
+                if (isNaN(productionDate.getTime())) {
+                    expiryDateElement.textContent = '--.--.----';
+                    expiryDateElement.style.color = '#B71C1C';
+                    expiryDateElement.innerHTML = '<span style="color: #B71C1C;">Некорректная дата</span>';
+                    return;
+                }
+                
+                // Проверка на пустое значение срока годности
+                if (!shelfLifeValueInput.value || isNaN(shelfLifeValue) || shelfLifeValue <= 0) {
+                    expiryDateElement.textContent = '--.--.----';
+                    expiryDateElement.style.color = '#B71C1C';
+                    expiryDateElement.innerHTML = '<span style="color: #B71C1C;">Введите срок годности</span>';
+                    return;
+                }
+                
+                const expiryDate = new Date(productionDate);
+                
+                // Расчет в зависимости от выбранной единицы
+                switch(selectedUnit) {
+                    case 'days':
+                        expiryDate.setDate(expiryDate.getDate() + shelfLifeValue);
+                        break;
+                    case 'weeks':
+                        expiryDate.setDate(expiryDate.getDate() + (shelfLifeValue * 7));
+                        break;
+                    case 'months':
+                        expiryDate.setMonth(expiryDate.getMonth() + shelfLifeValue);
+                        break;
+                    case 'years':
+                        expiryDate.setFullYear(expiryDate.getFullYear() + shelfLifeValue);
+                        break;
+                }
+                
+                // Форматирование даты в формат DD.MM.YYYY
+                const day = String(expiryDate.getDate()).padStart(2, '0');
+                const month = String(expiryDate.getMonth() + 1).padStart(2, '0');
+                const year = expiryDate.getFullYear();
+                
+                expiryDateElement.textContent = `${day}.${month}.${year}`;
+                
+                // Проверка на просрочку
+                if (expiryDate < today) {
+                    // Товар просрочен
+                    resultContainer.classList.add('expired');
+                    expiredInfoElement.style.display = 'block';
+                    
+                    // Рассчитываем на сколько просрочен
+                    const timeDiff = today.getTime() - expiryDate.getTime();
+                    const daysDiff = Math.ceil(timeDiff / (1000 * 3600 * 24));
+                    
+                    let expiredText = 'Товар просрочен! ';
+                    
+                    if (daysDiff === 1) {
+                        expiredText += 'Просрочен на 1 день';
+                    } else if (daysDiff < 7) {
+                        expiredText += `Просрочен на ${daysDiff} дня(ей)`;
+                    } else if (daysDiff < 30) {
+                        const weeksDiff = Math.floor(daysDiff / 7);
+                        const remainingDays = daysDiff % 7;
+                        expiredText += `Просрочен на ${weeksDiff} недел`;
+                        expiredText += weeksDiff === 1 ? 'ю' : (weeksDiff < 5 ? 'и' : 'ь');
+                        if (remainingDays > 0) {
+                            expiredText += ` и ${remainingDays} дня(ей)`;
+                        }
+                    } else if (daysDiff < 365) {
+                        const monthsDiff = Math.floor(daysDiff / 30);
+                        const remainingDays = daysDiff % 30;
+                        expiredText += `Просрочен на ${monthsDiff} месяц`;
+                        if (monthsDiff > 1 && monthsDiff < 5) {
+                            expiredText += 'а';
+                        } else if (monthsDiff >= 5) {
+                            expiredText += 'ев';
+                        }
+                        if (remainingDays > 0) {
+                            expiredText += ` и ${remainingDays} дня(ей)`;
+                        }
+                    } else {
+                        const yearsDiff = Math.floor(daysDiff / 365);
+                        const remainingMonths = Math.floor((daysDiff % 365) / 30);
+                        expiredText += `Просрочен на ${yearsDiff} год`;
+                        if (yearsDiff > 1 && yearsDiff < 5) {
+                            expiredText += 'а';
+                        } else if (yearsDiff >= 5) {
+                            expiredText += 'ов';
+                        }
+                        if (remainingMonths > 0) {
+                            expiredText += ` и ${remainingMonths} месяц`;
+                            if (remainingMonths > 1 && remainingMonths < 5) {
+                                expiredText += 'а';
+                            } else if (remainingMonths >= 5) {
+                                expiredText += 'ев';
+                            }
+                        }
+                    }
+                    
+                    expiredInfoElement.textContent = expiredText;
+                } else {
+                    // Товар не просрочен
+                    expiryDateElement.style.color = '#1B5E20';
+                }
+            }
+            
+            // Установка обработчиков событий
+            productionDateInput.addEventListener('change', calculateExpiryDate);
+            shelfLifeValueInput.addEventListener('input', calculateExpiryDate);
+            calculateBtn.addEventListener('click', calculateExpiryDate);
+            
+            // Инициализация с пустыми значениями
+            calculateExpiryDate();
+        });
+    </script>
+</body>
+</html>
